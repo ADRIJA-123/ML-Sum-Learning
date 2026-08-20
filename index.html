@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning - Learning Addition</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 40px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: peachpuff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(76, 4, 154, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        h2 {
+            color: #444;
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background: #efaed1;
+        }
+        .inputs {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        input {
+            padding: 12px;
+            font-size: 16px;
+            width: 150px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #555;
+        }
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .status {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fafafa;
+            border-left: 4px solid #555;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Machine Learning: Learning to Add</h1>
+    <p>
+        The model is given examples of two numbers and their sums.
+        It is <b>not given the addition rule</b>.
+        It learns the relationship from the examples.
+    </p>
+    <h2>1. Training Data</h2>
+    <table>
+        <tr>
+            <th>Number 1</th>
+            <th>Number 2</th>
+            <th>Expected Sum</th>
+        </tr>
+        <tr><td>1</td><td>2</td><td>3</td></tr>
+        <tr><td>2</td><td>3</td><td>5</td></tr>
+        <tr><td>3</td><td>4</td><td>7</td></tr>
+        <tr><td>4</td><td>5</td><td>9</td></tr>
+        <tr><td>5</td><td>6</td><td>11</td></tr>
+        <tr><td>6</td><td>7</td><td>13</td></tr>
+        <tr><td>7</td><td>8</td><td>15</td></tr>
+        <tr><td>10</td><td>20</td><td>30</td></tr>
+    </table>
+    <div class="status" id="status">
+        Model is learning from the training examples...
+    </div>
+    <h2>2. Test the Model</h2>
+    <p>
+        Enter two numbers that were <b>not present in the training data</b>.
+    </p>
+    <div class="inputs">
+        <input type="number" id="num1" placeholder="First number">
+        <input type="number" id="num2" placeholder="Second number">
+    </div>
+    <button onclick="predict()">Ask the Model</button>
+    <div class="result" id="result">
+        Prediction will appear here.
+    </div>
+</div>
+<script>
+
+    // Training data
+    const X = [
+        [1, 2],
+        [2, 3],
+        [3, 4],
+        [4, 5],
+        [5, 6],
+        [6, 7],
+        [7, 8],
+        [10, 20]
+    ];
+
+    const Y = [3, 5, 7, 9, 11, 13, 15, 30];
+
+    let w1 = Math.random();
+    let w2 = Math.random();
+    let bias = Math.random();
+
+    const learningRate = 0.001;
+    const epochs = 10000;
+
+
+    // Train the model
+    for (let epoch = 0; epoch < epochs; epoch++) {
+
+        let dw1 = 0;
+        let dw2 = 0;
+        let db = 0;
+
+        for (let i = 0; i < X.length; i++) {
+
+            let x1 = X[i][0];
+            let x2 = X[i][1];
+            let actual = Y[i];
+
+            // Model prediction
+            let prediction = w1 * x1 + w2 * x2 + bias;
+
+            let error = prediction - actual;
+
+            dw1 += error * x1;
+            dw2 += error * x2;
+            db += error;
+        }
+
+        w1 -= learningRate * dw1 / X.length;
+        w2 -= learningRate * dw2 / X.length;
+        bias -= learningRate * db / X.length;
+    }
+
+
+    document.getElementById("status").innerHTML =
+        "✅ Training complete! The model has learned the relationship from the examples.";
+
+
+    function predict() {
+
+        const x1 = Number(document.getElementById("num1").value);
+        const x2 = Number(document.getElementById("num2").value);
+
+        if (isNaN(x1) || isNaN(x2)) {
+            document.getElementById("result").innerHTML =
+                "Please enter two numbers.";
+            return;
+        }
+
+        // The model makes the prediction.
+        // There is NO x1 + x2 here.
+        const prediction = w1 * x1 + w2 * x2 + bias;
+
+        document.getElementById("result").innerHTML =
+            "🤖 Model Prediction: <b>" +
+            prediction.toFixed(2) +
+            "</b>";
+    }
+
+</script>
+
+</body>
+</html>
